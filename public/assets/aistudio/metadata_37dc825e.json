@@ -1,0 +1,6 @@
+{
+  "name": "PetNova – Pet Care & Veterinary Hospital",
+  "description": "A New Era of Pet Healthcare. Bright, accessible veterinary hospital website and 3-role management system with public Demo Mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

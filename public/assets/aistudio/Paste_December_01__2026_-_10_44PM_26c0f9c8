@@ -1,0 +1,405 @@
+# MASTER PROMPT v2: PetNova – Pet Care & Veterinary Hospital Management System
+
+Act as a senior UI/UX designer, brand designer, full-stack web developer, software architect, and database engineer.
+
+I am a Computer Science student building a **Pet Care Hospital Management Website** for my university UI/UX Design course. Design and develop a modern, responsive, accessible, and fully functional system named **PetNova**.
+
+It must be a real working product, not a static landing page or mockup. It combines:
+
+1. A professional public veterinary hospital website.
+2. A functional hospital management system with three roles.
+3. Secure role-based authentication.
+4. A public **Demo Mode** so my instructor can explore all three dashboards without credentials.
+
+**Priorities, in order:** (1) security and data isolation, (2) working functionality, (3) UI/UX quality and accessibility, (4) responsiveness, (5) deployment readiness.
+
+**Build in phases (see Section 17). Complete and verify each phase before starting the next. Do not generate everything at once.**
+
+---
+
+# 1. BRAND IDENTITY
+
+- **Name:** PetNova. **Official name:** PetNova – Pet Care & Veterinary Hospital.
+- **Tagline:** A New Era of Pet Healthcare.
+- **Meaning:** "Pet" + "Nova" = a fresh, innovative approach to pet healthcare.
+- **Brand feel:** compassion, professionalism, innovation, trust, friendliness.
+
+**Logo:** Create an SVG logo combining a paw print, a subtle medical symbol (cross or heartbeat line), and modern typography. Provide a full logo, an icon-only version (favicon), and a white version. Use the PetNova name consistently in navigation, footer, auth pages, dashboards, and browser tab titles (format: `Page Name | PetNova`).
+
+---
+
+# 2. TECHNOLOGY STACK
+
+- Frontend: React + Vite (TypeScript preferred), React Router.
+- Styling: Tailwind CSS, shadcn/ui, Lucide React icons, Recharts.
+- Forms: React Hook Form + Zod validation.
+- Backend: Supabase (PostgreSQL, Auth, Storage, Edge Functions).
+- Deployment: Vercel (frontend) + Supabase free tier.
+
+Use stable, compatible dependencies and avoid unnecessary libraries. If my platform offers a different full-stack environment, adapt while keeping all required functionality.
+
+---
+
+# 3. VISUAL DESIGN SYSTEM
+
+Bright, premium, modern, friendly veterinary healthcare look. **Not** dark, **not** muted green.
+
+### Color palette (define as CSS variables / Tailwind tokens)
+
+| Token | Hex | Usage |
+|---|---|---|
+| Primary Teal | #159D91 | Icons, decorative accents, large headings, active indicators |
+| Deep Teal | #087F78 | **Button backgrounds, links, hover states, important headings** |
+| Light Mint | #E8F7F4 | Subtle section backgrounds, info cards |
+| Background | #FFFFFF | Main surface |
+| Secondary Background | #F7FBFA | Alternate sections |
+| Soft Peach | #FFF3E8 | Secondary highlights |
+| Coral Accent | #FF8066 | Accents, badges, small highlights (never for body text) |
+| Main Text | #263B46 | Body and headings |
+| Muted Text | #5B6B74 | Secondary text (darkened from #71818A to meet WCAG AA) |
+
+### Accessibility rules for color
+- All text must meet **WCAG AA contrast (4.5:1; 3:1 for large text)**.
+- White text is allowed only on Deep Teal (#087F78) or darker. Do not put small white text on #159D91 or coral.
+- Never rely on color alone to convey status; pair with icon or label.
+- Visible keyboard focus rings on every interactive element.
+
+### Style
+- White/light surfaces, generous whitespace, rounded cards, subtle shadows, clean borders, consistent spacing scale.
+- Fonts: **Poppins** (headings), **Inter** (body) via Google Fonts with fallbacks.
+- Subtle animations only; respect `prefers-reduced-motion`.
+- Avoid: dark themes, heavy gradients, crowded layouts, generic admin-template look, giant illustrations replacing real photography.
+
+### Images
+Use real, royalty-free veterinary and pet photography from **Unsplash or Pexels** (use direct, stable image URLs or download into `/public/images`). Every image needs descriptive `alt` text and `loading="lazy"` (except the hero). Veterinarian portraits must be clearly labeled as sample/stock images. Provide a graceful fallback if an image fails to load. No broken or placeholder-gray images.
+
+---
+
+# 3A. UI/UX COURSE DELIVERABLES
+
+Because this is a UI/UX course, also create a `/docs` folder containing:
+
+1. **Three user personas** (Pet Owner, Veterinarian, Administrator).
+2. **User flow diagrams** (Mermaid) for: booking an appointment, veterinarian consultation, admin management, and demo entry.
+3. **Information architecture / sitemap.**
+4. **Design rationale:** color, typography, and layout decisions.
+5. **Usability and accessibility notes** mapped to Nielsen's 10 heuristics and WCAG 2.1 AA.
+6. A short **testing checklist** with results.
+
+---
+
+# 4. NAVIGATION AND ACCESS STRUCTURE
+
+### Public navigation bar (sticky, responsive)
+PetNova logo, Home, About Us, Services, Veterinarians, Contact Us, **Log In**, **Sign Up**, **Explore Demo** (visually distinct, e.g. outlined coral/teal button). Mobile: hamburger menu with a drawer; all items and CTAs reachable.
+
+Do **not** place "Preview as Visitor/Owner/Vet/Admin" role switchers in the public navbar. Role switching exists only inside the Demo interface.
+
+### Access rules
+- **Public (no login):** Home, About, Services, Veterinarians, Contact, Login, Sign Up, Forgot/Reset Password, Explore Demo.
+- **Protected (login required):** all dashboards, appointments, pet records, medical records, admin modules.
+- Unauthenticated access to a protected route redirects to Login and returns the user to the intended page afterward.
+- Authenticated users visiting Login/Sign Up are redirected to their dashboard.
+- Include a styled 404 page and a 403 "Not authorized" page.
+- Configure SPA rewrites so all routes work after deployment.
+
+---
+
+# 5. PUBLIC WEBSITE PAGES
+
+## A. Home
+**Hero (two columns):**
+- Headline: **"Compassionate Care for Every Paw."**
+- Text: "From routine checkups to specialized treatments, PetNova provides trusted veterinary care to keep your beloved companions healthy and happy."
+- Primary CTA: **Book an Appointment** (goes to booking if logged in, otherwise to Login then back to booking).
+- Secondary CTA: **Explore Our Services**.
+- Right: a large, high-quality photo of a veterinarian caring for a dog or cat, with subtle decorative shapes. No giant paw illustration as the hero visual.
+
+**Sections:** hospital statistics (pulled from the database, or clearly static marketing numbers), services overview, featured veterinarians, Why Choose PetNova, How It Works (3–4 steps), testimonials, emergency care information, FAQ (accessible accordion), **Demo Mode promo section** (with an Explore Demo button), final appointment CTA, and footer.
+
+**Testimonials:** labeled sample content, stored in a `testimonials` table or a typed data file used only for marketing content (not for application data).
+
+## B. About Us
+Introduction, mission and vision, core values, facilities, veterinary team, why owners trust PetNova.
+
+## C. Services
+Cards for: General Consultation, Vaccination, Surgery, Dental Care, Grooming, Laboratory Testing, Emergency Treatment, Pet Nutrition Consultation. Services load from the `services` table.
+
+Each card: image/icon, name, short description, price range and duration (if available), **Learn More** (opens an accessible modal or detail drawer with full description, what to expect, and preparation tips), and **Book This Service** (starts booking with the service preselected, via login if required).
+
+## D. Veterinarians
+Cards load from the database: photo, name, specialization, years of experience, qualifications, availability summary, **Book with this Vet** button (preselects the vet in booking).
+
+## E. Contact Us
+Validated contact form that **saves to a `contact_messages` table** (viewable by admins), with rate limiting or a honeypot field for spam. Also show address, phone, email, opening hours, emergency contact, and an embedded map (OpenStreetMap or Google Maps iframe). Show success and error toasts.
+
+All public forms need inline validation, clear error messages, and loading and success states.
+
+---
+
+# 6. AUTHENTICATION
+
+### Login page
+Email, password, show/hide password toggle, **Remember Me** (controls whether the session persists beyond the browser session; document how it is implemented), Forgot Password link, Login button, link to Sign Up, PetNova branding.
+
+### Registration page
+Full name, email, phone, password, confirm password (with strength hint), Create Account button, link to Login. Public registration creates **Pet Owner accounts only**. The role is assigned by a database trigger; the client can never send or choose a role.
+
+### Password recovery
+Forgot Password (sends reset email) and Reset Password page, with clear success and error messages. Note: demo accounts must not offer password reset.
+
+### Email configuration
+Document in the README: Supabase email confirmation setting, redirect URLs (local and production), the free-tier email rate limit, and recommendation to configure custom SMTP (e.g. Resend/Brevo free tier) for reliable delivery.
+
+### Roles
+Pet Owner, Veterinarian, Administrator. After login, redirect to the role's dashboard. Protect routes in the frontend **and** enforce permissions in the database via RLS (frontend checks alone are not security).
+
+### Privileged account creation (explicit process)
+- **Initial administrator:** created by the project owner through a one-time SQL script or seed script that runs with the service-role key locally (never in the browser). The admin email and password come from environment variables / the Supabase dashboard. Explain this step by step in the README.
+- **Veterinarians:** an administrator creates a vet from the Admin Dashboard. This calls a **Supabase Edge Function** that verifies the caller is an admin, then uses the service-role key (stored only as an Edge Function secret) to invite the vet by email or create the auth user and assign the `veterinarian` role and a `veterinarians` record.
+- **Additional administrators:** only an existing admin can promote a user via the same secure Edge Function.
+- Never hardcode credentials. Never expose the service-role key in frontend code, `.env` files committed to Git, or `VITE_` variables. Add `.env` to `.gitignore` and provide `.env.example`.
+
+---
+
+# 7. PET OWNER DASHBOARD
+
+**Overview:** welcome message, pet count, upcoming appointments, recent medical activity, quick actions (Book Appointment, Add Pet), notification area backed by a `notifications` table (e.g. appointment confirmed, cancelled, rescheduled), with mark-as-read.
+
+**Pet management (CRUD):** add, view, edit, delete (with confirmation). Fields: name, photo, animal type, breed, date of birth (age calculated), gender, weight, medical notes, owner info. Photo upload to Supabase Storage with limits: JPG/PNG/WebP, max 2 MB, client-side preview, and storage policies so users can only write to their own folder.
+
+**Appointments:** book (select pet → service → veterinarian → available date → available time slot → reason), view details, reschedule, cancel (with confirmation and a cancellation window rule, e.g. no cancellation within 2 hours; make the rule configurable). Statuses: Pending, Confirmed, Completed, Cancelled, shown with icon and label as well as color. Only valid slots are selectable (based on vet availability and existing bookings).
+
+**Medical records (read-only for owners):** consultation history, diagnoses, prescriptions, vaccination history (with next-due dates), treatments, vet notes. Owners see only their own pets' records.
+
+**Profile settings:** update name, phone, profile photo, change password, and notification preferences. Include a "delete my account" flow with confirmation (or document why it is excluded).
+
+---
+
+# 8. VETERINARIAN DASHBOARD
+
+**Overview:** today's appointments, upcoming appointments, total assigned patients, calendar view (month/week/day), recent consultations.
+
+**Functions:**
+- View assigned appointments and update status (Pending → Confirmed → Completed, or Cancelled).
+- View pet profiles and medical histories **only for pets they have (or had) an appointment with**, enforced by RLS.
+- Create and edit consultation notes, diagnoses, prescriptions (medication, dosage, frequency, duration), and vaccination records.
+- Manage own weekly availability (working days, hours, slot length, days off) stored in `vet_availability`.
+- Edit own profile (bio, qualifications, photo).
+
+---
+
+# 9. ADMINISTRATOR DASHBOARD
+
+**Overview:** total users, pets, veterinarians, appointments, pending and completed appointments, charts (appointments over time, by status, by service) with Recharts, recent activity feed from `activity_log`.
+
+**Modules (each with search, filter, sort, pagination, add, view, edit, delete with confirmation dialogs):**
+1. Users
+2. Pets
+3. Veterinarians (including the secure creation flow from Section 6)
+4. Appointments (reassign vet, change status, cancel)
+5. Services (add/edit/deactivate, price, duration, image)
+6. Medical Records
+7. Contact Messages
+8. Hospital Information (name, address, phone, email, opening hours, emergency number, stored in `hospital_settings` and used across the public site)
+
+Soft-delete or deactivate where deleting would break history (e.g. a vet or service with past appointments), and explain this in the UI.
+
+---
+
+# 10. DEMO MODE (MANDATORY, REVISED DESIGN)
+
+### Goal
+My instructor opens the deployed site, clicks **Explore Demo**, picks a role, and lands in that dashboard instantly, with **no registration and no credentials requested**.
+
+### How it works (follow exactly)
+1. **Three real, pre-seeded demo accounts** exist in Supabase Auth, created by a seed script with **auto-confirmed** emails on a clearly fake domain (e.g. `demo-owner@demo.petnova.invalid`, `demo-vet@demo.petnova.invalid`, `demo-admin@demo.petnova.invalid`). No real inbox is needed. Password reset is disabled for these accounts.
+2. The Explore Demo button opens a selection page with three cards: **Pet Owner Demo**, **Veterinarian Demo**, **Administrator Demo**, each with a short description of what the instructor will see.
+3. Clicking a card calls a **Supabase Edge Function** (`demo-login`) with the chosen role. The function signs in as the matching demo user **server-side** using secrets stored in Edge Function environment variables, and returns only a session to the browser. **Demo passwords never appear in frontend code, the repository, or the browser bundle.** Limit the function to those three roles only, and add basic rate limiting.
+4. The app stores the session and redirects to the matching dashboard. This is genuine authentication; there is no client-side bypass and no hardcoded "isDemo" flag that unlocks UI.
+
+### Data isolation
+- All demo data lives in the same database but is flagged `is_demo = true` on relevant tables (or in a dedicated schema), seeded by SQL.
+- Demo accounts have a `is_demo` claim/profile flag. **RLS policies restrict demo users to rows where `is_demo = true` only.** Production users can never read or write demo rows, and demo users can never read or write production rows.
+- The demo admin has the **UI and permissions of an admin but only over demo data**. It must never be able to call the privileged Edge Functions (create vet, promote admin) against production, never see real users, and never access hospital settings beyond a demo copy.
+- The demo account's role and flag cannot be changed by the demo user.
+
+### Interactivity
+- Demo users **can** create, edit, and delete demo records (so the instructor can try booking, adding a pet, updating a status, adding a consultation note), but only on demo rows.
+- A **scheduled job** (pg_cron or Edge Function cron) resets demo data to the seeded state every 24 hours. Provide a manual "Reset demo data" button visible in demo mode, plus a SQL reset script.
+- Limits in demo mode to prevent abuse: file uploads restricted (small size, demo bucket), caps on rows per demo account, and no outbound emails sent.
+
+### Demo UI
+- A persistent, clearly visible **"Demo Mode"** banner on every dashboard page with a "Switch Role" dropdown, a "Reset Demo Data" button, and "Exit Demo" (signs out and returns to home). Role switching is available **only here**.
+- Optionally, a short dismissible guided tour on first entry for each role.
+
+### Demo content (realistic and consistent)
+- **Pet Owner demo:** sample profile, 3–4 pets (dog, cat, rabbit, etc.) with photos, upcoming and past appointments, medical records, vaccination history with due dates, notifications.
+- **Veterinarian demo:** sample vet profile, today's and upcoming appointments, assigned patients, sample medical records, working consultation form.
+- **Administrator demo:** statistics, charts, all management modules populated with 30–50 realistic demo rows, recent activity.
+- **Dashboard numbers must be computed from the underlying demo rows** so statistics, charts, and tables always match.
+- Label all sample content as sample data. Never use real people's names or contact details.
+
+### Final instructor flow
+Open site → browse all public pages → click **Explore Demo** → choose a role → land in the dashboard within seconds, no credentials requested.
+
+---
+
+# 11. DATABASE DESIGN (SUPABASE POSTGRESQL)
+
+Provide complete SQL migrations (schema, indexes, constraints, triggers, RLS policies, seed data) in `/supabase/migrations`.
+
+### Tables
+- `profiles` (id → auth.users, full_name, phone, avatar_url, role enum `owner|vet|admin`, is_demo, is_active, timestamps)
+- `pets` (owner_id, name, species, breed, date_of_birth, gender, weight_kg, photo_url, medical_notes, is_demo, timestamps)
+- `veterinarians` (profile_id, specialization, experience_years, qualifications, bio, photo_url, consultation_fee, is_active, is_demo)
+- `vet_availability` (vet_id, day_of_week, start_time, end_time, slot_minutes) and `vet_time_off` (vet_id, date, reason)
+- `services` (name, description, details, price, duration_minutes, image_url, is_active, is_demo)
+- `appointments` (pet_id, owner_id, vet_id, service_id, appointment_date, start_time, end_time, reason, status enum, cancelled_reason, is_demo, timestamps)
+- `medical_records` (appointment_id, pet_id, vet_id, diagnosis, treatment, notes, visit_date, is_demo)
+- `prescriptions` (medical_record_id, medication, dosage, frequency, duration, instructions)
+- `vaccinations` (pet_id, vet_id, vaccine_name, date_given, next_due_date, batch_number, notes)
+- `notifications` (user_id, title, message, type, is_read, created_at)
+- `activity_log` (actor_id, action, entity_type, entity_id, details, is_demo, created_at)
+- `contact_messages` (name, email, subject, message, status, created_at)
+- `hospital_settings` (single-row config, plus demo copy)
+- `testimonials` (optional, marketing content)
+
+### Constraints and logic
+- Primary keys, foreign keys with sensible `ON DELETE` behavior, CHECK constraints (weight > 0, valid statuses, date of birth not in the future), NOT NULL where appropriate, `created_at`/`updated_at` timestamps with an update trigger, and indexes on foreign keys and frequently filtered columns.
+- **Double-booking prevention:** a **partial unique index** on `(vet_id, appointment_date, start_time) WHERE status <> 'cancelled'`, so cancelled slots are freed. Also provide a Postgres function (RPC) `get_available_slots(vet_id, date)` that accounts for availability, time off, and existing bookings, and a `book_appointment` RPC that validates inside a transaction and returns a friendly error on conflict. Booking in the past is rejected.
+- A trigger creates a `profiles` row with role `owner` on signup. Role changes are allowed only via the admin Edge Function; add a trigger or RLS rule preventing users from updating their own `role` or `is_demo` fields.
+- Triggers or functions that write to `activity_log` and `notifications` on appointment events.
+
+### Row Level Security
+Enable RLS on every table. Policies:
+- **Owners:** read/write only their own profile, pets, appointments (limited update fields), and read-only on their pets' medical records, prescriptions, vaccinations.
+- **Vets:** read pets and records only where they have an appointment with that pet; write medical records, prescriptions, and vaccinations they authored; update their own appointments and availability.
+- **Admins:** full management access (using a secure `is_admin()` SECURITY DEFINER helper that avoids recursive policies).
+- **Demo isolation:** every policy additionally enforces matching `is_demo` between the user and the row.
+- Public (anon) read access limited to active `services`, active `veterinarians` (public fields only), `hospital_settings`, and testimonials. Anonymous users can insert into `contact_messages` only.
+- **Storage policies:** buckets `pet-photos` and `avatars` (users write only to their own folder), size and MIME restrictions, and a separate demo folder rule.
+
+Never expose service-role keys in the frontend. Provide the setup SQL in order and explain how to run it.
+
+---
+
+# 12. FUNCTIONAL REQUIREMENTS
+
+Every visible interactive element must work. No decorative buttons, no dead links, no placeholder forms.
+
+Implement: navigation, login, registration, password recovery, role-based dashboards, demo access, pet CRUD, appointment booking/cancel/reschedule, vet management, medical record management, search and filters, form validation, toast notifications, loading skeletons, empty states, error boundaries and error handling, confirmation dialogs, responsive sidebar navigation, and logout.
+
+All application data must persist in Supabase. Hardcoded arrays are allowed only for static marketing copy (never for application data).
+
+If a feature cannot be completed, **tell me clearly** and either hide the control or mark it "Coming soon" instead of leaving it broken.
+
+---
+
+# 13. UI/UX AND ACCESSIBILITY
+
+Apply Nielsen's usability heuristics (consistency, visibility of system status, user control, error prevention, recognition over recall, minimal cognitive load) and **WCAG 2.1 AA**:
+- Semantic HTML, landmarks, proper heading order, a skip-to-content link.
+- Labeled form fields with `aria-describedby` errors, accessible modals/drawers (focus trap, Esc to close), keyboard operability everywhere, minimum 44×44 px touch targets, `alt` text, visible focus states.
+- Clear labels, helpful instructions, meaningful error messages, and friendly empty states.
+- Intuitive enough for non-technical pet owners.
+
+---
+
+# 14. RESPONSIVE DESIGN
+
+Support desktop, laptop, tablet, and smartphone (test at 360, 768, 1024, 1440 px). Flexible grids, mobile navigation, collapsible dashboard sidebar (drawer on mobile), data tables that become cards or scroll inside their own container, readable font sizes, no unwanted horizontal page scroll.
+
+---
+
+# 15. SAMPLE DATA
+
+Seed realistic sample data (owners, vets, pets, services, appointments across past/today/future, medical records, prescriptions, vaccinations, notifications, activity) flagged `is_demo = true`, with dates generated relative to "today" so the demo never looks stale. Production tables start empty except for the services catalog, hospital settings, and the initial admin. Clearly distinguish sample data from real hospital information.
+
+---
+
+# 16. DEPLOYMENT AND DOCUMENTATION
+
+Provide a clean project structure, `.env.example`, build scripts, `vercel.json` with SPA rewrites, Supabase migrations, Edge Function code, and a **README** with step-by-step instructions for:
+
+1. Installing dependencies.
+2. Running locally.
+3. Creating the Supabase project and connecting it (URL and anon key only in the frontend).
+4. Running migrations and seeds.
+5. Setting up the initial administrator (service role used only locally or in Edge Function secrets).
+6. Deploying the Edge Functions and setting their secrets (`demo-login`, `admin-create-user`).
+7. Setting up demo accounts and the daily reset job.
+8. Configuring Auth redirect URLs and email/SMTP.
+9. Building for production and deploying to Vercel.
+10. Testing the deployed site, including a **pre-submission checklist** (see below).
+11. Free-tier notes: Supabase free projects **pause after about 7 days of inactivity**. Include instructions to un-pause before the instructor review, and optionally a free keep-alive ping (e.g. a scheduled GitHub Action or uptime monitor hitting a lightweight endpoint).
+
+---
+
+# 17. DEVELOPMENT WORKFLOW (PHASED)
+
+Work in these phases. At the end of each, summarize what was done, what was tested, and any open issues, then wait for my confirmation before continuing.
+
+1. **Architecture and design system:** folder structure, tokens, fonts, logo, shared components.
+2. **Public website:** all five public pages, navbar, footer, responsive behavior.
+3. **Database and security:** schema, constraints, RLS, storage policies, seed script, Edge Function stubs.
+4. **Authentication:** register, login, logout, reset, route guards, role redirects, admin provisioning.
+5. **Pet Owner dashboard** with full CRUD and booking flow.
+6. **Veterinarian dashboard.**
+7. **Administrator dashboard.**
+8. **Demo Mode:** demo accounts, `demo-login` Edge Function, isolation policies, banner, reset job.
+9. **QA, accessibility audit, and responsive fixes.**
+10. **Deployment and documentation, including `/docs` UI/UX deliverables.**
+
+Use reusable components, clean architecture, and maintainable code. Do not build one massive component. Preserve working features when modifying the app. Do not rewrite working code unnecessarily.
+
+---
+
+# 18. QUALITY ASSURANCE
+
+Verify and report results for each item before declaring completion.
+
+**Public:** pages load without auth; navbar, Log In, Sign Up, Explore Demo work; forms validate and the contact form saves; Learn More and Book This Service flows work.
+
+**Authentication:** owner registration works; login works; reset works; role-based redirect works; protected routes block unauthenticated users; an owner cannot open vet/admin routes **or** query their data via the API; a user cannot change their own role.
+
+**Management:** owner pet CRUD and booking; double-booking rejected at the database level (test with two simultaneous requests); reschedule and cancel work and free the slot; vet can update statuses and add records only for their own patients; admin CRUD, search, filter, sort, pagination; admin vet-creation Edge Function rejects non-admin callers.
+
+**Demo Mode:** Explore Demo is public; all three roles open the right dashboard with no credentials; demo data matches dashboard stats; demo users cannot read or modify production rows (test via direct API queries); no demo password appears in the built JavaScript bundle (search the build output); demo reset works; the "Demo Mode" banner always shows.
+
+**Security:** no service-role key in the frontend or repository; RLS enabled on all tables; storage policies tested; `.env` ignored by Git.
+
+**Deployment:** production build succeeds; deep links work after refresh; data persists; no critical console errors; Lighthouse accessibility score ≥ 90; desktop and mobile layouts checked.
+
+---
+
+# 19. FINAL DELIVERABLES
+
+1. Complete source code.
+2. PetNova logo and brand assets.
+3. Responsive public website.
+4. Authentication system.
+5. Pet Owner, Veterinarian, and Administrator dashboards.
+6. Public Demo Mode.
+7. SQL migrations, RLS policies, and seed scripts.
+8. Edge Functions (`demo-login`, `admin-create-user`, demo reset).
+9. README with install, deploy, and admin/demo setup instructions.
+10. `/docs` folder with personas, user flows, sitemap, design rationale, and accessibility notes.
+11. A final QA report.
+12. Production-ready build.
+
+---
+
+# 20. FINAL INSTRUCTIONS
+
+Do not sacrifice functionality for appearance or appearance for functionality. If any requirement conflicts with another or is technically impossible on the chosen platform, **stop and ask me instead of silently working around it.**
+
+**The five most important requirements:**
+
+1. Bright, attractive teal, mint, white, and coral identity, accessible contrast, no dark or muted green design.
+2. Public navigation with clearly visible Log In, Sign Up, and Explore Demo.
+3. All public pages explorable without authentication.
+4. All three demo dashboards accessible without the instructor entering credentials, using real server-side authentication and demo-only data isolation.
+5. Real management functionality protected by authentication, authorization (RLS), and secure server-side privileged operations.
+
+**Deliver an actual working, responsive, deployable website, not a mockup or static frontend.**
